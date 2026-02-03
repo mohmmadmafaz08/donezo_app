@@ -1,30 +1,79 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:donezo/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('Todo app smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const TodoApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Verify that the app starts with no todos
+    expect(find.text('No todos yet! Add one above.'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
+    // Verify the title is present
+    expect(find.text('My Todo List'), findsOneWidget);
+
+    // Verify the input field is present
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('Can add a todo', (WidgetTester tester) async {
+    // Build our app
+    await tester.pumpWidget(const TodoApp());
+
+    // Enter text in the TextField
+    await tester.enterText(find.byType(TextField), 'Buy groceries');
+
+    // Tap the add button
+    await tester.tap(find.byIcon(Icons.add));
+
+    // Rebuild the widget after the state change
+    await tester.pump();
+
+    // Verify the todo appears in the list
+    expect(find.text('Buy groceries'), findsOneWidget);
+
+    // Verify the empty message is gone
+    expect(find.text('No todos yet! Add one above.'), findsNothing);
+  });
+
+  testWidgets('Can complete a todo', (WidgetTester tester) async {
+    // Build our app
+    await tester.pumpWidget(const TodoApp());
+
+    // Add a todo
+    await tester.enterText(find.byType(TextField), 'Test todo');
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Find and tap the checkbox
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+
+    // The checkbox should now be checked
+    final Checkbox checkbox = tester.widget(find.byType(Checkbox));
+    expect(checkbox.value, true);
+  });
+
+  testWidgets('Can delete a todo', (WidgetTester tester) async {
+    // Build our app
+    await tester.pumpWidget(const TodoApp());
+
+    // Add a todo
+    await tester.enterText(find.byType(TextField), 'Delete me');
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+
+    // Verify it exists
+    expect(find.text('Delete me'), findsOneWidget);
+
+    // Tap the delete button
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pump();
+
+    // Verify it's gone
+    expect(find.text('Delete me'), findsNothing);
+    expect(find.text('No todos yet! Add one above.'), findsOneWidget);
   });
 }
